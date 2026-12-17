@@ -1,0 +1,37 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: unzip -o StelvioLauncher_v0.1_progetto.zip -d project
+
+      - name: Build APK
+        run: |
+          WRAPPER=$(find project -name gradlew -type f | head -n 1)
+          test -n "$WRAPPER"
+          cd "$(dirname "$WRAPPER")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StelvioLauncher
+          path: project/**/build/outputs/apk/**/*.apk
+          if-no-files-found: error
